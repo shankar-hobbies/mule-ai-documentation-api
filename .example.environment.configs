@@ -1,0 +1,178 @@
+# =============================================================================
+# Mule AI Documentation API — Environment Configuration
+# =============================================================================
+# Copy this file, rename it to .env, and fill in your values.
+# Never commit your .env file to version control.
+#
+# For cloud deployment: set these keys and values as environment variables
+# in your hosting platform's settings.
+# =============================================================================
+
+
+# =============================================================================
+# GITHUB
+# =============================================================================
+
+# Your GitHub Personal Access Token.
+# Recommended: fine-grained token with read-only "Contents" permission,
+# restricted to only your MuleSoft repositories (least privilege).
+# Alternative: classic token with the "repo" scope (grants access to ALL your repos).
+# Generate at: GitHub → Settings → Developer settings → Personal access tokens
+GITHUB_TOKEN=
+
+# The GitHub username or organisation name that owns your MuleSoft repositories.
+# Example: if your repo URL is github.com/acme-corp/order-api, this value is: acme-corp
+GITHUB_OWNER=
+
+# REQUIRED. A random secret string used to verify that webhook calls genuinely come from GitHub.
+# The webhook endpoint rejects ALL events (503) until this is set.
+# Generate with: openssl rand -hex 32
+# This same value must be entered as the "Secret" when configuring the GitHub webhook.
+GITHUB_WEBHOOK_SECRET=
+
+# The branch name that will trigger documentation updates via the webhook.
+# Only push/merge events targeting this branch will be processed.
+# Default: main
+GITHUB_DOC_BRANCH_NAME=main
+
+
+# =============================================================================
+# ANTHROPIC (AI)
+# =============================================================================
+
+# Your Anthropic API key. Used to call Claude for documentation generation.
+# Get your key at: https://console.anthropic.com/
+ANTHROPIC_API_KEY=
+
+# OPTIONAL. The Claude model used to generate documentation.
+# Default: claude-sonnet-4-6 (good balance of quality and cost).
+# Alternatives:
+#   claude-opus-4-8  — most capable, best documentation quality, higher cost
+#   claude-haiku-4-5 — fastest and cheapest; may reduce documentation quality
+# Use exact model IDs only — see https://platform.claude.com/docs/en/about-claude/models/overview
+ANTHROPIC_MODEL=claude-sonnet-4-6
+
+
+# =============================================================================
+# DATABASE
+# =============================================================================
+
+# Which database backend to use: postgres (default) or sqlserver.
+DB_TYPE=postgres
+
+# Connection string — format depends on DB_TYPE:
+#
+# DB_TYPE=postgres — a PostgreSQL URI.
+#   If using Supabase: Project Settings → Database → Connection string (URI format).
+#   Format: postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres
+#
+# DB_TYPE=sqlserver — a full ODBC connection string (requires Microsoft ODBC
+#   Driver 18 on the host and `uv sync --extra sqlserver`; see README).
+#   Format: DRIVER={ODBC Driver 18 for SQL Server};SERVER=tcp:[SERVER-HOST],1433;DATABASE=[DB-NAME];UID=[USERNAME];PWD=[PASSWORD];Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30
+#
+# IMPORTANT: The application never executes DDL. Before starting the service,
+# a DBA must create both tables using the matching script in db/
+# (db/postgres.sql or db/sqlserver.sql) — the app's database account only
+# needs read/write permissions.
+#
+# Sample values (replace every part with your own — these are not real):
+#
+#   PostgreSQL (Supabase):
+#   DATABASE_URL=postgresql://postgres:MySecretPass123@db.abcdefghijkl.supabase.co:5432/postgres
+#
+#   PostgreSQL (self-hosted / local):
+#   DATABASE_URL=postgresql://muledocs_user:MySecretPass123@localhost:5432/muledocs
+#
+#   SQL Server (Azure SQL Database):
+#   DATABASE_URL=DRIVER={ODBC Driver 18 for SQL Server};SERVER=tcp:mycompany-server.database.windows.net,1433;DATABASE=muledocs;UID=muledocs_user;PWD=MySecretPass123;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30
+#
+#   SQL Server (on-prem — TrustServerCertificate=yes is only for servers with
+#   self-signed certificates; keep it =no when your server has a CA-signed cert):
+#   DATABASE_URL=DRIVER={ODBC Driver 18 for SQL Server};SERVER=tcp:sqlserver01.mycompany.local,1433;DATABASE=muledocs;UID=muledocs_user;PWD=MySecretPass123;Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=30
+DATABASE_URL=
+
+# Table names — optional, schema-qualified, used as-is (not validated). Set
+# these only if your DBA created the tables under different names or in a
+# non-default schema (e.g. DB_DOCS_EVENTS_TABLE_WITH_SCHEMA=integration.mule_docs_events).
+# Postgres default: bare name, resolved against your connection's search_path.
+# SQL Server default: qualified with dbo, its own out-of-the-box schema.
+#   Postgres:    DB_APPS_METADATA_TABLE_WITH_SCHEMA=mule_apps_metadata
+#                DB_DOCS_EVENTS_TABLE_WITH_SCHEMA=mule_docs_events
+#   SQL Server:  DB_APPS_METADATA_TABLE_WITH_SCHEMA=dbo.mule_apps_metadata
+#                DB_DOCS_EVENTS_TABLE_WITH_SCHEMA=dbo.mule_docs_events
+DB_APPS_METADATA_TABLE_WITH_SCHEMA=mule_apps_metadata
+DB_DOCS_EVENTS_TABLE_WITH_SCHEMA=mule_docs_events
+
+
+# =============================================================================
+# ANYPOINT PLATFORM
+# =============================================================================
+
+# Your Anypoint Platform login email address.
+ANYPOINT_USERNAME=
+
+# Your Anypoint Platform password.
+ANYPOINT_PASSWORD=
+
+# Your Anypoint organisation ID.
+# Find it in Anypoint Platform: Access Management → Organization → Organisation ID
+# It looks like a UUID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ANYPOINT_ORG_ID=
+
+
+# =============================================================================
+# API AUTHENTICATION
+# =============================================================================
+# REQUIRED. This service protects its own endpoints with a simple username/password.
+# Every endpoint returns 503 until both values are set (auth fails closed).
+# All API calls (except the GitHub webhook) must include these as HTTP headers:
+#   X-Username: <API_USERNAME>
+#   X-Password: <API_PASSWORD>
+# Choose your own values — use a strong random password (e.g. openssl rand -hex 16).
+
+API_USERNAME=
+API_PASSWORD=
+
+
+# =============================================================================
+# OPTIONAL — CUSTOMIZATION
+# =============================================================================
+# The values below have sensible defaults for standard MuleSoft Maven projects.
+# Only set these if your project uses a non-standard layout or you need
+# to restrict which files the tool is allowed to read.
+
+# Path where MuleSoft XML flow files live in your repo.
+# Default: src/main/mule/
+MULE_SRC_PATH=src/main/mule/
+
+# Base path for resolving DataWeave (.dwl) and other resource file references.
+# Default: src/main/resources/
+MULE_RESOURCES_PATH=src/main/resources/
+
+# Comma-separated folder paths that will NEVER be read by this tool.
+# Use this to protect any folder containing sensitive configuration (passwords, secrets, etc.).
+# Multiple paths supported — separate with commas, no spaces.
+# Default: src/main/resources/env/
+# Example: MULE_SKIP_PATHS=src/main/resources/env/,src/main/resources/config/
+MULE_SKIP_PATHS=src/main/resources/env/
+
+# Comma-separated specific file paths to exclude from reading.
+# Useful for excluding temporary/draft files, or any file that holds sensitive
+# configuration instead of documentable flows. For example, if your project keeps
+# credentials or connector config in common-config.xml, exclude it here:
+#   MULE_SKIP_FILES=src/main/mule/common-config.xml
+# Leave empty (or omit) to exclude nothing.
+# Example: MULE_SKIP_FILES=src/main/resources/api/draft.raml,src/main/mule/test.xml
+MULE_SKIP_FILES=
+
+# Comma-separated file extensions that will NEVER be read.
+# .ppk and .pem (private keys/certificates) are always in this list.
+# Default: .ppk,.pem,.png,.jpg,.jpeg,.jar,.zip,.class
+MULE_SKIP_EXTENSIONS=.ppk,.pem,.png,.jpg,.jpeg,.jar,.zip,.class
+
+# Comma-separated connector namespace name fragments used to identify event listener flows.
+# Flows whose source element namespace contains any of these fragments are classified
+# as event listeners (e.g. Anypoint MQ consumer, JMS listener, SFTP listener).
+# VM is excluded by default — it is internal inter-flow communication, not an event source.
+# Default: anypoint-mq,jms,sftp,ftp,file,db,kafka,sfdc
+MULE_LISTENER_CONNECTORS=anypoint-mq,jms,sftp,ftp,file,db,kafka,sfdc
