@@ -1,0 +1,26 @@
+# Secrets / environment — never commit
+.env
+.env.*
+*.env
+
+# Private keys / certificates
+*.ppk
+*.pem
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated documentation output
+docs/generated/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
